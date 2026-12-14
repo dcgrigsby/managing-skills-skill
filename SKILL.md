@@ -158,7 +158,7 @@ For "create a new skill called X":
    - `README.md` — human-facing intro + install command.
    - `.gitignore` — at minimum `.DS_Store`, `__pycache__/`, `.venv/`.
 2. `git init`, commit.
-3. `gh repo create <user>/<X>-skill --public --source ~/<X>-skill --push` (default visibility is public to match the other repos; private only if the user explicitly asks).
+3. Keep the repo local until the user authorizes publishing it and specifies visibility. If undecided, offer local only, private GitHub, or public GitHub. Only use `--public` with explicit approval for this repo. For a private repo use `gh repo create <user>/<X>-skill --private --source ~/<X>-skill --push`. Skip the GitHub install step for local-only work.
 4. Install: `npx skills add <user>/<X>-skill -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y`.
 5. Verify the install lands at `~/.agents/skills/<X>/` and the lockfile entry exists.
 
