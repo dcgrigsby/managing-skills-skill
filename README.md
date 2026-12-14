@@ -1,6 +1,6 @@
 # managing-skills
 
-A portable skill that teaches AI agents the user's conventions for installing, updating, and editing other agent skills. It captures three rules — always use `npx skills` (never tool-bundled installers), the canonical `-a` flag list for `add` / `update`, and edit-via-source (never hand-edit the installed copy).
+A portable skill that teaches AI agents the user's conventions for installing, updating, and editing other agent skills. It captures three rules — always use `npx skills` (never tool-bundled installers), explicit targets on `add` and named updates, and edit-via-source (never hand-edit the installed copy).
 
 This README is for humans setting the skill up. The agent-facing surface lives in [SKILL.md](SKILL.md).
 
@@ -27,9 +27,9 @@ Or clone this repo and point your skill-loader at the directory.
 This skill owns:
 
 - How to install a skill (always via `npx skills add` with explicit `-a` flags)
-- How to update a skill (always via `npx skills update`, same flags)
+- How to update a skill (`npx skills update <name> -g -y`)
 - How to edit a skill (source repo + push + `npx skills update`, never hand-edit the installed copy)
-- How to create a new skill end-to-end (local repo → GitHub → install)
+- How to create a new skill end-to-end (local repo → confirm publication and visibility → GitHub → install)
 - How to remove a skill
 
 It does NOT own:

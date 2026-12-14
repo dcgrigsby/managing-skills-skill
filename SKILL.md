@@ -40,16 +40,16 @@ When a CLI ships its own skill installer (`qmd skill install`, `<tool> skill ins
 
 ## Rule 2 — Canonical `npx skills` install / update command
 
-Always pass explicit `-a` flags for the user's target harnesses. **Never use `-a '*'`.**
+For `add`, always pass explicit `-a` flags for the user's target harnesses. **Never use `-a '*'`.**
 
 ```bash
 npx skills add <github-repo> -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y
 ```
 
-Same flags for `update`:
+For `update`, select a tracked skill by name. The installed CLI (1.10.1) rejects `-a` on updates.
 
 ```bash
-npx skills update <name> -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y
+npx skills update <name> -g -y
 ```
 
 **Why:** `-a '*'` creates symlink directories for every harness `npx skills` knows about — including ones the user doesn't have installed — which clutter the filesystem with dead directories. The five named harnesses (`claude-code`, `gemini-cli`, `codex`, `zed`, `cursor`) are the ones the user actively runs that consume filesystem skills through the `npx skills` install flow.
@@ -62,7 +62,7 @@ npx skills update <name> -g -a claude-code -a gemini-cli -a codex -a zed -a curs
 - Cursor also has native skill locations (`~/.cursor/skills/` for personal skills and `.cursor/skills/` for project skills) plus a managed built-in directory at `~/.cursor/skills-cursor/`. For the user's shared global workflow, prefer `npx skills` into `~/.agents/skills/`; never install or edit user skills in `~/.cursor/skills-cursor/`, which Cursor owns and may overwrite.
 - Other harnesses the user has (Claude Desktop, ChatGPT, Gemini Desktop, Codex Desktop) don't load filesystem skills — they use MCP servers, plugins, or custom GPTs and are not targets for `npx skills`.
 - If the user adds or removes a target harness (e.g., installs a new CLI that uses filesystem skills, or uninstalls one), update the `-a` flag list accordingly.
-- **`update` with no skill name + `-a` flags is broken in `skills` 1.5.15**: `npx skills update -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y` (no positional skill name) fails with `No installed skills found matching: claude-code, gemini-cli, codex, zed, cursor` — it misreads the `-a` values as a skill-name filter. `-a` is safe on `update` only when a specific skill name is also given (`npx skills update <name> -g -a ... -y`). For a bare "update everything" sweep, drop `-a` entirely: `npx skills update -g -y`. This is not a regression risk for agent targets — `update` re-syncs each skill using the agent list already recorded in its own lockfile entry, so omitting `-a` on a full sweep doesn't drop or change any harness targets.
+- For an explicitly requested full update use `npx skills update -g -y`. Verify the intended links afterward.
 
 ## Rule 3 — Edit installed skills via source repo, never directly
 
@@ -77,7 +77,7 @@ When the user asks for a behavior change to a skill installed under `~/.agents/s
 
 - Source-only edits. Let `npx skills update` do the propagation.
 - If the push fails, stop and surface that. Don't paper over it by hand-writing the installed copy.
-- Use the canonical update invocation from Rule 2 (`-a claude-code -a gemini-cli -a codex -a zed -a cursor`, never `-a '*'`).
+- Use `npx skills update <name> -g -y` for the edited skill. Keep the explicit agent list for `add` only.
 - To find the source repo for an installed skill, check `~/.agents/.skill-lock.json` → `sourceUrl`:
 
   ```bash
@@ -143,7 +143,7 @@ For "change the X skill so it does Y":
 2. Verify the local clone exists at `~/<X>-skill/`. If not, `git clone <sourceUrl> ~/<X>-skill/`.
 3. Edit `~/<X>-skill/SKILL.md` (or other files in the repo).
 4. Commit with a descriptive message; push to the origin. **If push fails, stop and surface the failure.**
-5. Run `npx skills update <X> -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y`. If it reports `No installed skills found matching: <X>`, fall through to `npx skills add <repo> -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y` (see "Recovery: skill exists on disk but isn't in the lockfile" above).
+5. Run `npx skills update <X> -g -y`. If it reports `No installed skills found matching: <X>`, fall through to `npx skills add <repo> -g -a claude-code -a gemini-cli -a codex -a zed -a cursor -y` (see "Recovery: skill exists on disk but isn't in the lockfile" above).
 6. Verify the installed file under `~/.agents/skills/<X>/` reflects the new content.
 7. If the edit touched the `description:` field, run `codex exec "ok" 2>&1 | grep -iE 'skipped|invalid description|exceeds'` — empty output confirms Codex accepted the new description (see Rule 4).
 
